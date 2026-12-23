@@ -12,7 +12,7 @@ jobs:
         with: {python-version: "3.13"}
       - run: |
           sudo locale-gen de_DE.UTF-8 cs_CZ.UTF-8 el_GR.UTF-8 fr_FR.UTF-8 >/dev/null
-          pip install -q -e . pytest freezegun hypothesis packaging vobject "icalendar==${{ matrix.icalendar }}"
+          pip install -q -e . pytest freezegun hypothesis packaging vobject vdirsyncer "icalendar==${{ matrix.icalendar }}"
           pip list | grep -i -E 'icalendar|vobject|khal'
       - run: bash ci-check/matrix.sh FIX
       - run: python -m pytest -q tests/cli_test.py -k new
