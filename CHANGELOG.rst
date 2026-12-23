@@ -34,6 +34,9 @@ unreleased
 * FIX parsing dates without a year (e.g. ``khal new 17.03.``) no longer
   triggers a ``DeprecationWarning`` on Python 3.13+ and works with Python
   3.15, where such parsing raises an error
+* FIX ``khal new --categories``/``-g`` with several comma separated categories
+  saved the whole list as one category, repeated once per item, instead of
+  saving each category
 
 0.14.1
 ======

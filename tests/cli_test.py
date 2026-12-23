@@ -1093,6 +1093,23 @@ def test_new_json(runner):
     assert result.output.startswith('[{"start-end-time-style": "→12:00", "title": "Visit"}]')
 
 
+@pytest.mark.parametrize(
+    "argument, expected",
+    [
+        ("work", "CATEGORIES:work"),
+        ("work,private", "CATEGORIES:work,private"),
+        ("work, team meeting , private", "CATEGORIES:work,team meeting,private"),
+    ],
+)
+def test_new_categories(runner, argument, expected):
+    runner = runner(print_new="path")
+
+    result = runner.invoke(main_khal, ["new", "-g", argument, "13.03.2016 12:00", "3d", "Visit"])
+    assert not result.exception
+    with open(result.output.strip()) as event_file:
+        assert expected in event_file.read().splitlines()
+
+
 @freeze_time("2015-6-1 8:00")
 @pytest.mark.parametrize("invalid", ["alarm", "5x", "-+5m", "15m, alarm"])
 def test_edit_invalid_alarm_prompts_again(runner, invalid):

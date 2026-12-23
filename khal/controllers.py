@@ -492,7 +492,7 @@ def new_from_dict(
     """
     if isinstance(event_args["categories"], str):
         event_args["categories"] = [
-            event_args["categories"].strip() for category in event_args["categories"].split(",")
+            category.strip() for category in event_args["categories"].split(",")
         ]
     try:
         event = collection.create_event_from_dict(event_args, calendar_name=calendar_name)
