@@ -38,6 +38,7 @@ jobs:
           python -m site
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install --upgrade coverage[toml] virtualenv tox tox-gh-actions
+          python -m pip install ruff==0.15.7 && ruff check khal tests && ruff format --check khal tests
 
       - name: "Run tox targets for ${{ matrix.python-version }}"
         if: ${{ matrix.tox-test == 'default' }}
