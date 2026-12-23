@@ -1094,7 +1094,7 @@ def test_new_json(runner):
 
 
 @pytest.mark.parametrize(
-    "argument, expected",
+    ("argument", "expected"),
     [
         ("work", "CATEGORIES:work"),
         ("work,private", "CATEGORIES:work,private"),
