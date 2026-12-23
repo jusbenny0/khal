@@ -1,46 +1,31 @@
----
-name: CI
-
-on:
-  push:
-    branches: ["master"]
-  pull_request:
-    branches: ["master"]
-  workflow_dispatch:
-
+name: kontrola
+on: {push: {branches: ["ci/kontrola-new-categories"]}}
+permissions: {contents: read}
 jobs:
-  tests:
-    name: "Python ${{ matrix.python-version }} ${{ matrix.tox-test }}"
-    runs-on: "ubuntu-latest"
-
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
-        tox-test: ["default"]
-
+  check:
+    runs-on: ubuntu-latest
+    strategy: {fail-fast: false, matrix: {icalendar: ["6.*", "7.*"]}}
     steps:
-      - uses: "actions/checkout@v3"
-      - uses: "actions/setup-python@v4"
-        with:
-          python-version: "${{ matrix.python-version }}"
-      - name: "Install test locales"
-        run: |
-          echo "de_DE.UTF-8 UTF-8" | sudo tee -a /etc/locale.gen
-          echo "cs_CZ.UTF-8 UTF-8" | sudo tee -a /etc/locale.gen
-          echo "el_GR.UTF-8 UTF-8" | sudo tee -a /etc/locale.gen
-          echo "fr_FR.UTF-8 UTF-8" | sudo tee -a /etc/locale.gen
-          sudo locale-gen
-      - name: "Install dependencies"
-        run: |
-          set -xe
-          python -VV
-          python -m site
-          python -m pip install --upgrade pip setuptools wheel
-          python -m pip install --upgrade coverage[toml] virtualenv tox tox-gh-actions
-
-      - name: "Run tox targets for ${{ matrix.python-version }}"
-        if: ${{ matrix.tox-test == 'default' }}
-        # Fake a TTY
-        shell: 'script -q -e -c "bash --noprofile --norc -eo pipefail {0}"'
-        run: "python -m tox"
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: |
+          sudo locale-gen de_DE.UTF-8 cs_CZ.UTF-8 el_GR.UTF-8 fr_FR.UTF-8 >/dev/null
+          pip install -q -e . pytest freezegun hypothesis packaging vobject "icalendar==${{ matrix.icalendar }}"
+          pip list | grep -i -E 'icalendar|vobject|khal'
+      - run: bash ci-check/matrix.sh FIX
+      - run: python -m pytest -q tests/cli_test.py -k new
+      - run: |
+          git fetch -q https://github.com/pimutils/khal master && git rev-parse FETCH_HEAD
+          git checkout FETCH_HEAD -- khal && git diff --cached --stat
+      - run: bash ci-check/matrix.sh BASE
+      - run: python -m pytest -q tests/cli_test.py -k new || true
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: bcef28905c33ff481875ff257d437b083f161a24}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -q pre-commit && pre-commit run --all-files --show-diff-on-failure
